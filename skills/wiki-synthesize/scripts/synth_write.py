@@ -19,7 +19,8 @@ than the old one; --absorbed, --after and --purge-absorbed do not apply (absorpt
 
   python synth_write.py --note concepts/X --block _temp/X.block.md --replace --dry-run
 
-Run from the vault (or pass --vault-root). Write the block through synth_validate.py first.
+Run from the vault (or pass --vault-root). The V1-V5 gate runs here too, --dry-run included; on a
+refusal, synth_validate.py --note ... --block ... gives the per-check detail.
 """
 import argparse
 import difflib
