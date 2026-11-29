@@ -2,8 +2,8 @@
 
 > From a full A-to-Z audit of a 1,300-note wiki (274 fixes). Read before every ingest.
 
-- [ ] **P1 No fulltext, no numbers or quotes.** Without the PDF or fulltext, do NOT invent figures or quotes. `status: draft` and flag inline.
-- [ ] **P2 Verify against TABLES, not the abstract.** Abstracts round, err, and sometimes contradict their own tables. Extract from the tables of the fulltext.
+- [ ] **P1 No fulltext, no numbers or quotes.** Without the PDF or fulltext, do NOT invent figures or quotes. `status: draft` and flag inline; do not populate Useful Quotes or statistics.
+- [ ] **P2 Verify against TABLES, not the abstract.** Abstracts round, err, and sometimes contradict their own tables. Extract from the tables of the fulltext and document abstract-versus-table discrepancies inline. With a PMCID, cross-check cells against the Europe PMC JATS before the page image; on a mismatch the printed PDF wins and the discrepancy is noted.
 - [ ] **P3 Quotes verbatim (copy-paste).** Never type a quote from memory or attribute it without checking the author. Copy it from the fulltext. Use `...` to elide and `[ ]` to insert.
 - [ ] **P4 `evidence_level` from the decision table** (closed vocabulary). Single-arm pre/post is `cohort`; groups without randomization is `CT`; consensus or opinion is `narrative`.
 - [ ] **P5 Provenance always.** `source_verification` (library key + date + what was verified) and volume, issue and pages are mandatory.
