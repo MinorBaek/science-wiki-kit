@@ -78,15 +78,7 @@ find "<pdf_library_dir>" -iname "*.pdf" | grep -i "<first_author_lastname>"
 
 ### Extraction commands
 
-```bash
-# Mode A: TOC and front matter
-pdftotext -enc UTF-8 -f 1 -l 20 "<book.pdf>" -
-
-# Mode B: a specific chapter (for example PDF pages 87 to 114)
-pdftotext -enc UTF-8 -f 87 -l 114 "<book.pdf>" -
-```
-
-On Windows, `pdftotext` is not on the PATH by default (it ships with poppler); either add it or call it by full path. Without `-enc UTF-8` it emits Latin-1 there, accents break, and a search for an accented term returns a false zero.
+The commands are in `SKILL.md` ("Extraction commands"). On Windows, `pdftotext` is not on the PATH by default (it ships with poppler); either add it or call it by full path. Without `-enc UTF-8` it emits Latin-1 there, accents break, and a search for an accented term returns a false zero.
 
 ### Detecting scanned PDFs
 If `pdftotext` returns under 100 characters for a 20-page slice, the PDF is scanned. Also check *interior* pages, not just page 1: a PDF can carry a text layer on the first page but be image-only inside (words per page near 0). Confirm with `pdftotext -f <p> -l <p> "<book.pdf>" - | wc -w` on a few interior pages. If they are empty, drop to fallback 2 or rasterise (`pdftoppm -png -r 200 -f N -l M "<book.pdf>" out`) and read the PNGs, or OCR with docling.
@@ -156,15 +148,12 @@ In priority order:
 
 ## 4bis. Source-fidelity gate (mandatory before writing the note)
 
-Apply `WIKI_SCHEMA.md` → **Source-Fidelity Rules**, adapted to chapters and books. Checklist (examples in `wiki-ingest/references/INGEST-PITFALLS.md`):
+Apply `WIKI_SCHEMA.md` → **Source-Fidelity Rules** and the shared checklist `wiki-ingest/references/INGEST-PITFALLS.md` (P1 to P8). What changes for books:
 
-1. **Do I have the chapter text in front of me?** If it is model knowledge or a scan without OCR: `status: draft` or `stub`, no quotes, no numbers, `[!warning]` on every claim. STOP: do not populate Useful Quotes or statistics. (P1)
-2. **Quotes** are copy-pasted verbatim from the chapter text, never from memory and never attributed to another chapter or author. (P3)
-3. **Numbers** come from the chapter's TABLES and figures, not from the chapter summary or the book overview; discrepancies are documented inline. (P2)
-4. **`evidence_level`**: `textbook` by default. If the chapter is itself an SR/MA or another primary design, apply the decision table. (P4)
-5. **Provenance**: reference key, ISBN, chapter and pages verified, and date, in `source_verification`. (P5)
-6. **Every value is labelled** with its group, side or condition. (P6)
-7. If this **corrects a previous value**: search the wrong value across `papers/`, `books/`, `concepts/` and `methods/`. (P7)
+- **P1:** model knowledge or a scan without OCR counts as no text: `status: draft` or `stub`, `[!warning]` on every claim, no Useful Quotes or statistics.
+- **P2:** numbers come from the chapter's tables and figures, not from the chapter summary or the book overview. **P3:** a quote is never attributed to another chapter or author.
+- **P4:** `evidence_level: textbook` by default; the decision table only if the chapter is itself an SR/MA or another primary design. **P5:** `source_verification` carries the reference key, ISBN, chapter and pages verified, and date.
+- **P7:** search the wrong value in `books/` too.
 
 ---
 
@@ -205,14 +194,3 @@ With `index_mode: bases`, the `## Books` section is an embedded Obsidian Bases v
 - Created concepts: concepts/New_Concept.md
 - Updated book note: chapters_ingested now includes Ch. N
 ```
-
----
-
-## 7. Lint rules for books
-
-`wiki-lint` covers these automatically, but be aware:
-
-- **Book notes without any ingested chapters**: acceptable if recently created, not orphaned.
-- **Chapter notes without a `book:` link**: flagged as a broken backlink.
-- **Concept notes citing chapter notes**: valid backlinks, treated like paper-note citations.
-- **`chapters_ingested` out of sync with the chapter files**: flagged.

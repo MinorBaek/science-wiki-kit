@@ -26,12 +26,14 @@ Paths come from `wiki.config.json` (see `wiki-ingest`). Books and chapters live 
 ## Related skills
 
 - `wiki-ingest`: shares the initial-status decision rules and the `field_titlecase_map` used for index routing.
-- `wiki-lint`: run after each chapter ingest. Check 8 (`chapters_ingested` sync) and Check 9 (chapter `book:` frontmatter) catch the most common book-ingest drift.
+- `wiki-lint`: run once at the end of each ingest batch. Check 8 (`chapters_ingested` sync) and Check 9 (chapter `book:` frontmatter) catch the most common book-ingest drift.
 
 ## Required contracts (must hold after every ingest)
 
-1. **Every chapter note** at `books/{book}_ChNN.md` MUST carry `book: "[[{book_basename}]]"` in frontmatter, and the target must resolve to an existing book note. Verify after writing; if missing, `wiki-lint` Check 9 flags it.
-2. **Every chapter ingest** MUST append the chapter number to the parent book note's `chapters_ingested:` list. After the append, list the `{book}_Ch*.md` files that are not `status: stub` (forward-ref stubs from step 9 do not count) and confirm the two sets match; otherwise `wiki-lint` Check 8 flags the drift.
+1. **Every chapter note** at `books/{book}_ChNN.md` MUST carry `book: "[[{book_basename}]]"` in frontmatter, and the target must resolve to an existing book note (`wiki-lint` Check 9).
+2. **Every chapter ingest** MUST append the chapter number to the parent book note's `chapters_ingested:` list, which must match the `{book}_Ch*.md` files that are not `status: stub`; forward-ref stubs from step 9 do not count (`wiki-lint` Check 8).
+
+The lint at the end of the batch verifies both contracts; there is no separate re-read.
 3. **Initial status** follows the `wiki-ingest` status table: `stub` for definition-only, `draft` in progress, and a chapter note reaches `final` with 2 or more sourced findings (a chapter is itself a source). **Derived concept and method notes follow the strict promotion rule**: `final` needs N distinct source works (`min_distinct_sources_for_final`, default 2), so a concept built only from this one book stays `draft` until a second independent source corroborates it.
 4. **Index routing** uses `field_titlecase_map` to place new concepts and methods under the correct Title Case field subsection, never in a dated catch-all block.
 
@@ -109,7 +111,7 @@ A book's TOC lists **book** page numbers; `pdftotext -f/-l` addresses **PDF** pa
    - Fallback 4: model knowledge, with `[!warning]` on every claim. It never reaches a concept or method note and gets no seal.
 3. **Chapter filename**: `FirstAuthor_Year_Keyword_ChNN.md` (for example `Knuttgen_1987_Strength_Ch03.md`).
 4. **Create the chapter note** at `books/{chapter_filename}.md` from `templates/chapter.md`. Set `last_verified` to today's date.
-   - **Required contract**: emit `book: "[[{parent_book_basename}]]"` in frontmatter and verify it resolves. If it does not, the parent was not ingested: run Mode A first.
+   - **Required contract**: emit `book: "[[{parent_book_basename}]]"` in frontmatter (step 1 already stopped if the parent note is missing).
    - **Initial status**: apply the `wiki-ingest` status table. A scaffold chapter with only the TOC entry filled is `stub`; a chapter with at least 2 sourced findings is `final`.
    - **Evidence level**: `evidence_level: textbook` by default. Override to `SR-MA` or `SR` only if the chapter is itself a standalone systematic review or meta-analysis. Measurement quality stays inline in findings, never in frontmatter.
 5. **Extract 3 to 8 concepts and 1 to 4 methods**: same extraction rules as `wiki-ingest` (see `references/BOOK-INGEST-WORKFLOW.md`).
@@ -133,22 +135,15 @@ A book's TOC lists **book** page numbers; `pdftotext -f/-l` addresses **PDF** pa
 
    > ⚠️ **Never write an ingest-state marker in a chapter's prose.** No `*(pending ingest)*`, no "not yet ingested" next to a sibling chapter, in `## Related Papers`, in a *see also* bullet, or anywhere else. Ingest state is **mutable** and has exactly one home: the book hub's `## Table of Contents` row, which step 11 flips from `pending` to `ingested`. A marker copied into prose duplicates a mutable fact into an immutable place: the sibling gets ingested, the TOC updates, and the prose keeps asserting the opposite forever. In one audit this produced 68 stale marks across 58 notes, every dependency already ingested. No lint check sees this class, because each file stays coherent with itself and the contradiction exists only between files. Just link the sibling; if a work is outside the wiki, name it in plain text.
 
-10. **Missing-concept report (automatic)**: after the stubs, scan the chapter for concept-shaped wikilinks that do not resolve:
+10. **Unresolved concept links**: the lint at the end of the batch lists them (Check 5, broken wikilinks). For a narrower review queue (only concept-shaped targets, skipping chapter forward-refs and external papers), `python <kit>/skills/wiki-ingest-book/scripts/report_missing_concepts.py <wiki_root>/books/{book}_Ch{NN}.md` is available. **Nothing is auto-created**: for each entry, (i) create `concepts/{Name}.md` with `status: stub`, (ii) link to an existing concept through aliases, or (iii) ignore.
 
-    ```
-    python <kit>/skills/wiki-ingest-book/scripts/report_missing_concepts.py \
-      <wiki_root>/books/{book}_Ch{NN}.md
-    ```
-
-    The script builds a note index by walking the vault (honouring `vault_ignore_dirs`), extracts every `[[target]]` from the chapter body (alias- and anchor-aware), and surfaces only targets that BOTH do not resolve AND are not chapter forward-refs (`_ChNN`) or external papers (`Author_YYYY...`). Output goes to stdout plus an append-only log at `_temp/wiki_ingest_book_missing_concepts.md`. **Nothing is auto-created**: concept creation is a human judgement (distinct construct versus duplicate), and external citations are out of scope. Treat the report as a review queue: for each entry, (i) create `concepts/{Name}.md` with `status: stub`, (ii) link to an existing concept through aliases, or (iii) ignore.
-
-11. **Closeout**: four edits, then verify, then report.
-   - **Book note** (`books/{book}.md`): append the chapter number to `chapters_ingested:`; add its concepts to `concepts_touched`; flip the TOC row from `pending` to `ingested` with a link to the chapter note. **After writing, list the `{book}_Ch*.md` files that are not `status: stub` and confirm the set matches `chapters_ingested:`**; emit `OK chapters_ingested in sync` or fail loudly (Check 8 contract).
+11. **Closeout**: four edits, then the report.
+   - **Book note** (`books/{book}.md`): append the chapter number to `chapters_ingested:`; add its concepts to `concepts_touched`; flip the TOC row from `pending` to `ingested` with a link to the chapter note.
    - **`index.md`**: with Bases views, do NOT insert chapter bullets, book summaries or one-liners; only bump the `## Quick Stats` counts and the relevant `## Coverage by Field` rows for new concept or method notes, then re-read the tables. In `manual` mode, add the entries.
    - **Sub-MOC**: add new notes to the sub-MOC of their `field` + `subfield` (path from `python <kit>/tools/wiki_paths.py moc {field} {subfield}`), never to the field MOC; routing as in `wiki-ingest` step 9.
    - **`log.md`**: append `## [YYYY-MM-DD] ingest-book | {Book Title} > Ch. N: {Chapter Title}` with bullets for created and updated files.
-   - **Final verification**: re-read the chapter frontmatter and confirm `book: "[[{parent}]]"` resolves (Check 9). Re-read the parent frontmatter and confirm the chapter is in `chapters_ingested:` (Check 8). Both pass, or the ingest is incomplete.
-   - **Report**: chapter note path, concepts and methods created or updated, evidence table (rows checked, reworded, dropped), seals written, and the verification status of Checks 8 and 9.
+   - **Lint once per batch** (after the last chapter of a batch, or after a single chapter when it is the whole batch): Checks 5, 8 and 9 must be clean, or the ingest is incomplete.
+   - **Report**: chapter note path, concepts and methods created or updated, evidence table (rows checked, reworded, dropped), seals written, and, at the end of the batch, Checks 5, 8 and 9.
 
 ---
 
@@ -171,8 +166,7 @@ A book's TOC lists **book** page numbers; `pdftotext -f/-l` addresses **PDF** pa
 - **One canonical note per book and per chapter**: check before creating.
 - **Append only** to concept notes; never replace existing findings.
 - **Local-first fulltext**: for both modes, run `pdftotext` on the local PDF before any MCP fulltext call. Use the reference-manager fulltext only when the local PDF is unavailable or empty (scanned PDF). This keeps entire books out of context.
-- **Write notes in the wiki language** (`note_language`, default English), whatever the language of the book. This covers prose, headings, callouts and seals. Deliberate exceptions: `aliases:` (bilingual synonym bridge), verbatim quotes from sources in another language (copied as printed, never translated), `log.md`, and any mirror note that tracks a primary file kept outside the vault (translating a mirror desynchronises it). This is the skill with the demonstrated debt: when the rule was not written down, a whole cohort of book notes came out in the author's native language and needed its own migration wave. `wiki-lint` Check 14 is the radar (off by default: turn it on with `examples/languages/es.json` or your own lists in `lint.language_radar`).
-- **The rule binds hardest where the note stops quoting and starts judging**, and the radar does not see that part. Three classes have had to be migrated after the fact, all the writer's own voice: **(a) the relevance-gloss label**, the bold bullet opening an entry under `## Relevance to My Research` (`- **Teaching handball** - ...`); **(b) the self-correction note**, the aside explaining what the note got wrong; **(c) code-switched extraction**, an English sentence with native-language verbs and connectives spliced in. All three go in the wiki language. The template gets filled in English, but a judgement about one's own projects comes out in the language one thinks in. Words with no accent and no stopword are invisible to Check 14, so **the rule written here is the only defence**.
+- **Write notes in the wiki language**: `INGEST-PITFALLS.md` P8, plus one exception for books: a mirror note that tracks a primary file kept outside the vault is not translated (it would desynchronise). The rule binds hardest in the writer's own voice, which Check 14 does not see, and three classes have needed migrating after the fact: **(a)** the bold relevance-gloss label under `## Relevance to My Research`, **(b)** the self-correction aside, **(c)** code-switched extraction (an English sentence with native-language verbs spliced in). All three go in the wiki language.
 
 ---
 
