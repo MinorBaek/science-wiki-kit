@@ -63,15 +63,7 @@ Check before writing: `Read "<wiki_root>/papers/{filename}.md"`. If the file exi
 
 ## Step 2.5: Source-fidelity gate (mandatory before writing the note)
 
-Apply `WIKI_SCHEMA.md` → **Source-Fidelity Rules**. Quick checklist (examples in `INGEST-PITFALLS.md`):
-
-1. **Do I have the fulltext in front of me?** If NO: `status: draft`, no quotes, no numbers, flag inline. STOP: do not populate Useful Quotes or statistics. (P1)
-2. **Quotes** are copy-pasted verbatim from the fulltext, never from memory and never misattributed. (P3)
-3. **Numbers** come from the TABLES, not the abstract; abstract-versus-table discrepancies are documented inline. (P2) If the paper has a PMCID, cross-check cells against the Europe PMC JATS before the page image; on a mismatch the printed PDF wins and the discrepancy is noted.
-4. **`evidence_level`** follows the decision table (closed vocabulary; Step 5.5). (P4)
-5. **`source_verification`** (library key + date + what was verified) and volume, issue and pages are filled. (P5)
-6. **Every value is labelled with its group or side** (A vs B, dominant vs non-dominant, left vs right). (P6)
-7. If this **corrects a previous value**: search the wrong value across `papers/`, `concepts/` and `methods/`. (P7)
+Apply `WIKI_SCHEMA.md` → **Source-Fidelity Rules** and the checklist in `INGEST-PITFALLS.md` (P1 to P8). It is the single copy of that checklist, shared with `wiki-ingest-book`. Without the fulltext, stop at P1: do not populate Useful Quotes or statistics.
 
 ## Step 3: Fill the paper note
 

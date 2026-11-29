@@ -99,7 +99,7 @@ Any FAIL means `RESULT: ESCALATE`: the orchestrator queues the note and never wr
 
 ### The gate is a WRITE gate, not an invariant: sweep it periodically
 
-Two kinds of blocks never sit behind the gate. **Interactive mode** (propose, ratify, write) does not call the validator unless you run step 7b, so a block written without it has never been checked. And a block that *did* pass at write time can fail later, because the gate compares it with the findings store **as it is now**: a rewritten finding, a corrected figure or a re-verified source can strand a number or a citation that was properly anchored the day it was written.
+Two kinds of blocks never sit behind the gate. **A block pasted or edited by hand** instead of written with `synth_write.py` (which runs the gate in every mode) has never been checked. And a block that *did* pass at write time can fail later, because the gate compares it with the findings store **as it is now**: a rewritten finding, a corrected figure or a re-verified source can strand a number or a citation that was properly anchored the day it was written.
 
 `python <kit>/skills/wiki-synthesize/scripts/synth_validate.py --sweep` runs the gate over every block in `concepts/` and `methods/` and lists the failing ones. The failure rate of blocks written before the gate existed is far higher than of those written behind it, and drifts upward over time, so make the sweep a closing step of every wave. Do not treat a zero as permanent: it is a measurement of a moving target.
 

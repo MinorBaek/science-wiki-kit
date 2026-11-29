@@ -58,13 +58,11 @@ Given together with the subagent brief of `BATCH-WORKFLOW.md` to every drafting 
 
 ## 3. Format: the gate fails on these
 
-- **Header** exactly `> [!abstract] Synthesis · updated <today>`. No calendar dates inside entries.
-- **Every bullet starts with a state glyph** (✅ ⚖️ 🚫 🌱). "resolved" in prose without the glyph fails V5.
+- **The gate's mechanical checks** (V1 to V5, `BATCH-WORKFLOW.md`): header exactly `> [!abstract] Synthesis · updated <today>`; every bullet starts with a state glyph (✅ ⚖️ 🚫 🌱), since "resolved" in prose without the glyph fails V5; every `[[link]]` in the block already in the note body (V1). No calendar dates inside entries.
 - **🌱 means genuinely emerging knowledge, not "single source".** Thin corroboration lives in the confidence. **🚫 superseded** requires the newer evidence to measure THE SAME thing.
 - **A gap is its own 🌱 entry**, with "open gap" as its state word, and an uncontested claim does not go inside a neighbouring ⚖️.
 - **The tally closes the bullet**, after the sources, in the format of `docs/WIKI_SCHEMA.md` (Living-Synthesis Layer): no word "confidence", no commentary inside the parentheses, no closing period after it. Cross-references to other concept or method notes are carried in prose and not counted.
 - **V2 tokenises every digit** in the block and requires the exact string in the note body. Write a count in words when it is yours, write each figure exactly as the body writes it (`.040` does not match `0.040`), and keep chapter numbers out of the block (they read as figures).
-- **V1:** every `[[link]]` in the block must already be in the note body.
 - **No bookkeeping in entries** ("this section under-scopes", "not independently verified here", "a coverage gap"): it goes to SIDE-FINDINGS.
 - **Do not write "not ingested" about a third-party work.** Say it "has no note of its own".
 - **Material without a source.** A store section with no attribution at all (no bullet wikilink, trailer, lead-in, heading link or `## Sources` line naming it) is not anchored to a nearby source by proximity (rules 5 and I): leave it out with `omitted: unsourced`, or use it in an entry that cites nothing and say so in TRACE. Short blocks are the correct result for thin material; do not pad. The note's own editorial comments hung on a source are not carried either.

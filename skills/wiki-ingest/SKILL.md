@@ -42,7 +42,7 @@ Paths come from `wiki.config.json` (vault root, wiki root, folder names, languag
 
 ## Related skills
 
-- `wiki-lint`: shares `wiki.config.json` (the kebab-case to Title Case field map used in index updates). Run it after each ingest to verify no drift was introduced.
+- `wiki-lint`: shares `wiki.config.json` (the kebab-case to Title Case field map used in index updates). Run it once at the end of each ingest batch to verify no drift was introduced.
 - `wiki-ingest-book`: companion skill for books and chapters. Same status rules and index routing apply.
 - `wiki-synthesize`: consumes the notes this skill produces.
 
@@ -93,7 +93,7 @@ Format: `FirstAuthor_Year_Keyword.md`
 
 1. Confirm existence with a content search for the basename, or `test -f "<wiki_root>/papers/{filename}.md"`. Do NOT trust a single glob returning "no files found": file-glob tools have returned false negatives for notes that existed, and a blind `Write` afterwards would overwrite a fully propagated note. If `Write` errors with "File has not been read yet", that is proof the note exists: read it and update in place, never rewrite from scratch.
 2. **If the existing note is `status: stub`, do not assume it is the same paper.** Stubs created from another paper's citation context carry provisional metadata and are sometimes a different paper (wrong year, paper versus book chapter, two sibling papers conflated). Resolve the real source first and compare authors, year and journal against both the stub and the citing note's reference list. If it is a different paper, ingest it as a NEW note and keep or improve the stub.
-3. If confirmed the same paper, update in place; never create a duplicate. The filename may legitimately change to a more descriptive keyword once you have the fulltext. If so, re-link every `[[OldName]]` and delete the orphan stub, then re-run `wiki-lint` to confirm no broken links remain.
+3. If confirmed the same paper, update in place; never create a duplicate. The filename may legitimately change to a more descriptive keyword once you have the fulltext; if so, do the rename reconciliation in step 9.
 4. **Citekey identity guard.** Two notes for the same paper can carry different filenames, so a clean basename probe proves nothing about identity. Once the reference manager has resolved the item, search `papers/` for the **exact** citekey you are about to write (`grep -l '^citekey: "\?{citekey}"\?$' papers/*.md`). A hit on a different filename means the paper is already ingested: update that note instead. Exact string match, so no false positives.
 
 ### 4. Create or update the paper note
@@ -156,7 +156,6 @@ Three edits, then the report. Use `field_titlecase_map` from `wiki.config.json` 
 
 - **`index.md`**: if the index embeds Obsidian Bases views (`index_mode: bases` in the config), do NOT maintain per-note lists; only bump the curated `## Quick Stats` counts and the relevant `## Coverage by Field` row, then re-read the tables (a fresh wiki has neither section: skip this, nothing drifts until you add them). In `manual` mode, add the note to the right alphabetical slot. Never touch a frozen legacy index.
 - **Sub-MOC routing** (see `WIKI_SCHEMA.md`, Sub-MOC Architecture): resolve the note's `field` + `subfield` and get the sub-MOC path from `python <kit>/tools/wiki_paths.py moc {field} {subfield}` (and the field MOC's from `... moc {field}`). Never compose a MOC name by hand: the rule (kebab-case to Title_Case for a sub-MOC, the display title in `field_titlecase_map` for a field MOC) yields `MOC_Ml_Sport` where a wiki may already have `MOC_ML_Sport`, and `moc_names` in the config records those. If the sub-MOC does not exist, create it from `templates/submoc.md` and add a line to the field MOC's Sub-MOCs section; if the field MOC does not exist, create it from `templates/moc.md` and link it from `fields/MOC_Wiki.md`. Add the note under the right section of the sub-MOC (Concept Notes, Method Notes, Papers, Books), never in the field MOC. Concept and method notes are routed by their own `field` and `subfield`; a paper has neither, so list it under the sub-MOC of its main concept or method note. Entries are **append-ordered**: add at the END of the section.
-- **Check 13 hits** (an alias of a note used unlinked in another): link the alias in the note it fired on; it is informational, but a fresh wiki accumulates them on the first ingest.
 - **`log.md`**: append
   ```
   ## [YYYY-MM-DD] ingest | {Paper Title}
@@ -166,8 +165,8 @@ Three edits, then the report. Use `field_titlecase_map` from `wiki.config.json` 
   - Created/Updated methods: methods/Method_X.md
   - Reference key: {key} | DOI: {doi}
   ```
-- **Rename reconciliation** (only if this ingest renamed a pre-existing stub): (1) search the wiki for `[[OldName]]` (typically book chapters), change each to `[[NewName]]` and drop any "pending ingest" marker; (2) delete the orphan stub; (3) re-run `wiki-lint` and confirm broken-link and index-coverage checks are clean.
-- **Check 12 self-heal** (bidirectional `concepts_touched` and target-note backlinks): steps 6 and 7 already write the backlink, so a correct ingest is symmetric. As a safety net, run the `wiki-lint` Check 12 autofix and confirm the follow-up lint reports `Check 12: 0`. This is a workflow step, not a hook: Claude Code hooks fire on tool events, never on skill completion.
+- **Rename reconciliation** (only if this ingest renamed a pre-existing stub): (1) search the wiki for `[[OldName]]` (typically book chapters), change each to `[[NewName]]` and drop any "pending ingest" marker; (2) delete the orphan stub. The lint at the end of the batch confirms no broken link remains.
+- **Lint once per batch** (after the last ingest of a batch, or after a single ingest when it is the whole batch): run `wiki-lint`, apply the Check 12 autofix if it reports an asymmetry (steps 6 and 7 already write the backlink, so a correct ingest is symmetric), and confirm the broken-link and Check 12 counters are clean. Errors at this level show up in the lint, so running it after every ingest of a batch only repeats the scan. This is a workflow step, not a hook: Claude Code hooks fire on tool events, never on skill completion.
 - **Check 15 blind spot**: its `stale` test compares dates by day with a strict `>`, so a touched note whose `## State of Knowledge` carries the same date as this source note's `last_verified` stays silent. List those notes by hand in the report as `wiki-synthesize` candidates.
 - **Report**: paper note (path, created or updated), concepts and methods (created versus updated), rename reconciliation (if any), evidence table (rows checked, rows reworded or dropped in 5c), seals written, and warnings (DOI not found, reference manager unavailable, borderline research line).
 
