@@ -20,7 +20,7 @@ vocabularies and language are configuration, and sport science is only one worke
 | `skills/wiki-synthesize` | Draft or update a `## State of Knowledge` block, validated and checked against the PDFs, never autonomous |
 | `skills/wiki-lint` | 33 health checks plus fix tools (`lint.py`, `fix.py`), with a regression self-test |
 | `skills/vocabulary-update` | Regenerate the synonym vocabulary from note aliases |
-| `tools/` | `seal.py` (record that a claim was checked against a PDF), `pmc_tables.py` (read tables from PMC XML) |
+| `tools/` | `seal.py` (record that a claim was checked against a PDF), `pmc_tables.py` (read tables from PMC XML), `quote_check.py` (find each verbatim quote of an evidence table in the source, and on which page) |
 | `templates/` | paper, concept, method, book, chapter, sub-MOC and synthesis note templates |
 | `examples/worked-example/` | A wiki after one paper was ingested: the result you should expect, lint-clean |
 | `docs/WIKI_SCHEMA.md` | The contract: note types, frontmatter, evidence levels, fidelity rules, synthesis format |

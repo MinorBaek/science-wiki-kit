@@ -81,6 +81,7 @@ When the user chooses "verify" for escalated entries, dispatch verification suba
 > 1. Read `<wiki_root>/papers/<citekey>.md` for its DOI and title.
 > 2. Acquire the fulltext: the reference manager's fulltext by title or DOI; on 404, no attachment or error, retry once, then fetch the DOI if open access. If acquisition FAILED, do NOT report the paper as verified: report ACQUISITION-FAILED.
 > 3. Verify each target claim: ✅ CONFIRMED (verbatim or number matches) / ⚠ PARTIAL / ❌ CONTRADICTED (give the correct value).
+> EVIDENCE: a verdict without its verbatim quote or number and its page is not a CONFIRMED. The block and the paper note are not evidence: they come from the same extraction. Do not flag wording, style or claims outside the listed ones. List what you could not check, and why.
 > RETURN: (1) ACQUISITION, per paper, the route used or FAILED; (2) VERIFICATION TABLE, per paper, each claim with its verdict and the verbatim quote or number; (3) DISCREPANCIES, every ❌ or ⚠ the orchestrator must reflect in the block (re-attribute or drop the affected clause), or "none". Do not edit any note.
 
 **Orchestrator, after verification returns:** (a) seal the confirmed pairs with `<kit>/tools/seal.py`; (b) remove `⚠` and raise confidence on the now-verified entries; (c) apply every DISCREPANCY: drop or re-attribute the unsupported clause to its true source (the note body usually attributes it correctly and the block over-attributed it, as in the split-attribution pattern where one finding is credited to the wrong author of a pair).

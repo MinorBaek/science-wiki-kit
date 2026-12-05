@@ -123,7 +123,7 @@ Rules (`docs/WIKI_SCHEMA.md`, applied by `wiki-ingest`); the rest survive a grep
    "quotes" that are paraphrases and effect sizes that are not in the paper (one set was propagated to a dozen
    notes). Risk concentrates in very long papers, classics and books, where the fulltext was too big to handle
    and the quotes were reconstructed. Defence: no fulltext, no quotes and no numbers (`status: draft`).
-   Verify quotes by string-matching against the fulltext rather than reading both.
+   Verify quotes by string-matching against the fulltext rather than reading both (`<kit>/tools/quote_check.py`).
 2. **Abstract versus table.** The note followed the abstract (or the Discussion) when the paper's own table
    said otherwise. Extract numbers from tables.
 3. **Non-verbatim quotes** (paraphrased, or attributed to the wrong author). The most numerous class.

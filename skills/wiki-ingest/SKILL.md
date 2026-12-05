@@ -116,12 +116,12 @@ For every finding that will reach a note in `concepts/` or `methods/` (including
 - **The source is the PDF**, or the publisher full text (JATS) when there is no PDF; table cells come from the JATS first. Abstract-only or no PDF: mark the finding `abstract only` in its text and say so in the report.
 - **Every specific needs its quote**: each figure, population, device, mechanism, named entity and verb of strength. Split the finding, or use several quotes, until all are covered.
 - **Read the whole paragraph or table row around the hit**, not just the matching number.
-- **Tables, figures, signs, CIs and ±: render the page** and look at it. Text extraction is a hypothesis, the image is the proof. Some PDFs lose the minus sign in the text layer (`-5.2%` extracts as `25.2%`), producing a plausible false number.
+- **Tables, figures, signs, CIs and ±: render the page** and look at it (`pdftoppm -r 190` for a dense table; crop a small figure or number with `-x -y -W -H` at 300 dpi or more). Text extraction is a hypothesis, the image is the proof. Some PDFs lose the minus sign in the text layer (`-5.2%` extracts as `25.2%`), producing a plausible false number.
 - **No PDF**: write `n/a` in the page column and cite the section, table or figure from the publisher text. A figure that exists only as an image is not a source: use no number that appears only there, and say so in `source_verification`.
 - **Absence needs a positive search**, in both layout and non-layout text and with spelling variants, before anything is written as "the paper does not...".
 
 ### 5c. Check the table before writing
-Read every row against its quote before any note is touched. If a subagent extracted the paper, re-read every row in the PDF, not only rows with a figure or sign. Defect classes to judge by: inference beyond the source, attribution error, wrong number, lost hedge, unsupported superlative, wrong entity, invented detail, omission.
+First run `python -I <kit>/tools/quote_check.py <table.md> <source.pdf>`. Look at every MISS or PAGE: it is usually the tool (a sentence cut by a figure or table, a reference number glued to a word, a sign the text layer lost). A pass only says the words are in the source, not that they support the row. Then read every row against its quote before any note is touched. If a subagent extracted the paper, re-read every row in the PDF, not only rows with a figure or sign. Defect classes to judge by: inference beyond the source, attribution error, wrong number, lost hedge, unsupported superlative, wrong entity, invented detail, omission.
 
 - A row whose quote does not support it is **reworded down to what the quote says, or dropped**. The source note is not evidence: it comes from the same extraction.
 - **Keep the source's hedge** ("may", "it seems", "could be due to") and its population.
