@@ -39,7 +39,7 @@ Given to the subagent that reads synthesis entries against the PDFs of the works
 >
 > | class | what it is | example |
 > |---|---|---|
-> | `inference` | the wiki's inference written as the source's claim or act | "consistent with progressive accumulation"; a trial "formalising" a rule its protocol never uses |
+> | `inference` | the wiki's inference written as the source's claim or act; also a plan, protocol or registered design written as an observed result | "consistent with progressive accumulation"; a trial "formalising" a rule its protocol never uses; a registered primary outcome reported as "the trial showed" |
 > | `attribution` | wrong owner: the neighbouring reference, a secondary citation promoted to the work's own finding, the wrong grade of a recommendation | a tempo called a professional body's standard when it is one author's suggestion |
 > | `figure` | a figure or range wrong, or a range built from two measurements, outcomes or groups | "I² 65–90%" that was 65% for one outcome and 90% for another |
 > | `hedge` | a hedge hardened or a modal or quantifier changed | "limited ability to predict" written "does not predict"; "may" as "is"; "many" as "most"; "advised" as "mandatory" |

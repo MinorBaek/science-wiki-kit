@@ -51,7 +51,9 @@ def check6(ctx):
                 dt = datetime.date.fromisoformat(m.group(0))
             except ValueError:
                 dt = None
-        if dt is not None and (ctx.today - dt).days >= stale_days:
+        if dt is not None and dt > ctx.today:  # a future date would pass as the freshest one
+            stale.append("%s|%s (future date)|%d" % (n.name, dt.isoformat(), count))
+        elif dt is not None and (ctx.today - dt).days >= stale_days:
             stale.append("%s|%s|%d" % (n.name, dt.isoformat(), count))
         elif dt is None:
             stale.append("%s|(no date)|%d" % (n.name, count))

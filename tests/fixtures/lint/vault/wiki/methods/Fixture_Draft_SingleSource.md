@@ -1,6 +1,6 @@
 ---
 tags: [methodology, fixture]
-date: 2026-06-01
+date: 2026-09-01
 status: draft
 project: fixture
 type: method
