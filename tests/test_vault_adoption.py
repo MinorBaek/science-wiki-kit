@@ -19,8 +19,10 @@ SCRIPTS = ROOT / "skills"
 
 
 def run(*args, cwd=None):
+    # stdin=DEVNULL: under pytest's default fd capture on Windows, an inherited stdin can make
+    # CreateProcess fail with WinError 50 (seen 2026-12-12 from the Claude Code Bash tool).
     return subprocess.run([sys.executable, "-I", *map(str, args)], cwd=cwd, capture_output=True, text=True,
-                          encoding="utf-8")
+                          encoding="utf-8", stdin=subprocess.DEVNULL)
 
 
 class RefuseWithoutConfig(unittest.TestCase):
