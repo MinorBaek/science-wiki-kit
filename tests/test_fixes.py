@@ -1,4 +1,5 @@
 """Tests for the wiki-lint repair tools (index proposal, Check 12 backlinks, promotion)."""
+import re
 import shutil
 import sys
 import tempfile
@@ -79,6 +80,8 @@ class Promote(FixtureCopy):
         self.assertIn("NOT FOUND", txt)
         self.assertIn("already final (no-op)", txt)
         self.assertIn("manual review", txt)
+        # A log line must not be a task box: Obsidian Tasks would list it as pending (Check 34).
+        self.assertNotRegex(txt, re.compile(r"^\s*- \[[ xX]\]", re.M))
 
 
 class IndexProposal(FixtureCopy):

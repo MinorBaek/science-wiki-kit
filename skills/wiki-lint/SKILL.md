@@ -1,6 +1,6 @@
 ---
 name: wiki-lint
-description: 'Diagnostic and repair toolkit for a scientific markdown wiki (Obsidian-compatible): 33 health checks over links, provenance, frontmatter, tables, encoding, synthesis blocks and seals. Resolves wikilinks against the FULL vault (cross-folder aware), skips false positives from HTML comments, code fences and escaped table pipes, exempts `status: stub` notes where it makes sense, and ships fixtures plus `--self-test` for regression safety. Triggered by /wiki-lint or "lint the wiki / check wiki health".'
+description: 'Diagnostic and repair toolkit for a scientific markdown wiki (Obsidian-compatible): 34 health checks over links, provenance, frontmatter, tables, encoding, synthesis blocks and seals. Resolves wikilinks against the FULL vault (cross-folder aware), skips false positives from HTML comments, code fences and escaped table pipes, exempts `status: stub` notes where it makes sense, and ships fixtures plus `--self-test` for regression safety. Triggered by /wiki-lint or "lint the wiki / check wiki health".'
 ---
 
 # wiki-lint
@@ -81,6 +81,7 @@ tests/fixtures/lint/ # synthetic mini-wiki exercising every check + expected_cou
 | 31 | Seal without text | A seal of at most 60 chars with no descriptive verification text in any channel. INFO | none |
 | 32 | Pair without a seal | A (note, work cited in its State-of-Knowledge block) pair whose source note seal does not name the note. **Blocking**; declared debt in `seal_debt_file` is reported but not counted | declared debt |
 | 33 | No title or venue | A paper with an empty `title` or `venue` | stub |
+| 34 | Task box in the wiki | An unchecked `- [ ]` (bullet, numbered or in a callout) in any wiki file, reports and logs included: Obsidian Tasks lists it as a pending task. Write checklists and findings as plain bullets | fenced blocks, `vault_ignore_dirs` |
 
 ## Invocation
 

@@ -164,7 +164,8 @@ def fix_check12(ctx, dry_run=False, log_file=None, now=None):
             write_text(path, new_text)
         touched += 1
         added += len(to_add)
-        log.append("- [x] %s : +%d backlink(s) %s" % (key, len(to_add), where))
+        # Plain markers, never `- [ ]`/`- [x]`: Obsidian Tasks would list a log line as a task (Check 34).
+        log.append("- done: %s : +%d backlink(s) %s" % (key, len(to_add), where))
         log += ["    - [[%s]]" % p for p in to_add]
     log += ["", "Summary: notes touched=%d, backlinks added=%d, already-linked skipped=%d" % (touched, added, skipped)]
     if log_file:
@@ -205,11 +206,11 @@ def promote(ctx, list_file, new_status="final", log_file=None, now=None):
             lines[idx] = "status: " + new_status
             write_text(path, eol.join(lines))
             changed += 1
-            log.append("- [x] %s : draft -> %s" % (entry, new_status))
+            log.append("- done: %s : draft -> %s" % (entry, new_status))
         elif value is not None and value.lower() == new_status.lower():
-            log.append("- [ ] %s : already %s (no-op)" % (entry, new_status))
+            log.append("- skip: %s : already %s (no-op)" % (entry, new_status))
         else:
-            log.append("- [ ] %s : status not 'draft' (manual review)" % entry)
+            log.append("- review: %s : status not 'draft' (manual review)" % entry)
     if log_file:
         if Path(log_file).exists():
             append_log(log_file, "# Wiki Promotion Log", log[2:])

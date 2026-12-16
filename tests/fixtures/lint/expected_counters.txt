@@ -169,3 +169,8 @@ check32_stale  = 1
 # check33 = 2: Fixture_NoProvenance (empty title) and Fixture_ShortSeal (no venue). Guard: Fixture_StubNoVenue is a stub
 #   without a venue and is exempt by configuration (without the exemption the counter is 3).
 check33        = 2
+# check34 = 4: an unchecked task box anywhere in the wiki, which Obsidian Tasks lists as a pending task.
+#   Fixture_Lint_Report (outside the note folders) counts a plain, a callout and a numbered box = 3, and
+#   Fixture_Method_A one inside a note folder = 1. Guards in the report: a ticked box, a plain bullet, a box
+#   with no space after it and a box inside a fence (without the fence guard the counter is 5).
+check34        = 4

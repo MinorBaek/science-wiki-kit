@@ -1,4 +1,4 @@
-"""Checks 22-33: markers, placeholders, schema drift, uncited figures, structure, encoding, seals."""
+"""Checks 22-34: markers, placeholders, schema drift, uncited figures, structure, encoding, seals."""
 import fnmatch
 import re
 import unicodedata
@@ -428,5 +428,33 @@ def check33(ctx):
     return Result("paper without title or venue", {"check33": len(out)}, {"wiki_check33_no_title_venue.txt": sorted(out)})
 
 
+# ---------------------------------------------------------------- 34
+
+# An unchecked Markdown task: bullet or numbered item, optionally inside a callout, then `[ ]` and a space.
+_TASK_BOX = re.compile(r"^[ \t]*(?:>[ \t]*)*(?:[-*+]|\d+[.)])[ \t]+\[ \][ \t]")
+
+
+def check34(ctx):
+    """Unchecked task box (`- [ ]`) anywhere in the wiki: Obsidian Tasks lists every one in the vault as a
+    pending task, so an appraisal checklist in a note or a list of lint findings in a report turns into
+    phantom tasks. WIKI WIDE on purpose (reports and logs live outside the note folders); directories in
+    `vault_ignore_dirs` are skipped and so are fenced blocks, which Tasks does not read."""
+    ignore = set(ctx.cfg["vault_ignore_dirs"])
+    out = []
+    for p in sorted(ctx.wiki.rglob("*.md")):
+        rel_parts = p.relative_to(ctx.wiki).parts
+        if any(part in ignore for part in rel_parts[:-1]):
+            continue
+        in_fence = False
+        for li, ln in enumerate(split_lines(read_text(p)), 1):
+            if re.match(r"^\s*(```|~~~)", ln):
+                in_fence = not in_fence
+                continue
+            if not in_fence and _TASK_BOX.match(ln):
+                out.append("%s|L%d" % ("/".join(rel_parts)[:-3], li))
+    return Result("unchecked task box in the wiki", {"check34": len(out)}, {"wiki_check34_task_box.txt": out})
+
+
 CHECKS = [(22, check22), (23, check23), (24, check24), (25, check25), (26, check26), (27, check27),
-          (28, check28), (29, check29), (30, check30), (31, check31), (32, check32), (33, check33)]
+          (28, check28), (29, check29), (30, check30), (31, check31), (32, check32), (33, check33),
+          (34, check34)]

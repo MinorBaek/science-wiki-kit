@@ -548,3 +548,15 @@ fields after `venue:`; measuring which source notes could lose them found this o
 
 **Rule.** A `papers/` note, not a stub, with an absent or empty `title` or `venue`. Only those two: `authors`,
 `year` and `citekey` are not watched.
+
+## check-34
+
+**A checklist in the wiki becomes a list of phantom tasks.** Obsidian Tasks reads every unchecked `- [ ]` in the
+vault, whatever the folder, and a task query for undated items listed 60 from the wiki for seven months: 53 lint
+findings from four early reports, written as checklists and long superseded, and the 7 points of an appraisal
+checklist in a methodology note, which are criteria, not work. The kit's own fix logs wrote `- [ ]` and `- [x]`
+lines too, into the output folder inside the wiki.
+
+**Rule.** An unchecked task box (bullet, numbered item or inside a callout, followed by a space) in any `.md` file
+under the wiki root, outside fenced blocks and the directories in `vault_ignore_dirs`. Ticked boxes are not
+counted. The remedy is a plain bullet; a real task belongs in a project note, not in the wiki.

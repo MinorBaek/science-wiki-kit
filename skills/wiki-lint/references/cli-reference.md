@@ -4,7 +4,7 @@ The lint is a read-only health check of the wiki. It never modifies a note; the 
 
 **Authoritative rules**: `WIKI_SCHEMA.md` (frontmatter contracts, lint rules and the intentional design exceptions). The checks operationalise those rules; when in doubt, defer to the schema.
 
-**Implementation**: `wikikit/lint/` (`context.py` loads everything once, `checks_basic.py` 1-5, `checks_structure.py` 6-12, `checks_content.py` 13-21, `checks_integrity.py` 22-33, `fixes.py`, `defaults.json`). Prefer running these tools over generating ad-hoc helpers each session: they carry the lessons learned (stub exemption, the +/-2-line citation radius, placeholder only on non-resolution, byte-safe I/O).
+**Implementation**: `wikikit/lint/` (`context.py` loads everything once, `checks_basic.py` 1-5, `checks_structure.py` 6-12, `checks_content.py` 13-21, `checks_integrity.py` 22-34, `fixes.py`, `defaults.json`). Prefer running these tools over generating ad-hoc helpers each session: they carry the lessons learned (stub exemption, the +/-2-line citation radius, placeholder only on non-resolution, byte-safe I/O).
 
 ## Engineering risks (read once, do not repeat)
 
@@ -126,6 +126,7 @@ Each check writes its findings to `--out-dir` as plain text, one finding per lin
 | 31 | `wiki_check31_seal_no_text.txt` | `note` |
 | 32 | `wiki_check32_seal_pairs.txt` | `note\|work` (the unsealed pairs) |
 | 33 | `wiki_check33_no_title_venue.txt` | `note\|missing fields` |
+| 34 | `wiki_check34_task_box.txt` | `path\|Lnn` (path relative to the wiki, without `.md`) |
 
 ---
 
@@ -149,7 +150,7 @@ Every counter is printed even when it is zero, so a run that executed and found 
 Severity is the reader's call, but a useful split:
 
 - **Critical (fix now):** 5 broken links, 3 empty `concepts_touched`, 8 book sync, 16 status violations, 19 vocabulary violations, 26 table mismatch, 27 mojibake, 32 unsealed pairs.
-- **Warnings (triage):** 1, 2 orphans, 4 unsourced claims, 6 drafts, 9, 12, 18, 22, 23, 24, 33.
+- **Warnings (triage):** 1, 2 orphans, 4 unsourced claims, 6 drafts, 9, 12, 18, 22, 23, 24, 33, 34.
 - **Info / backlog (do not gate on them):** 7, 7b, 10, 11 (index drift), 13, 14, 15, 17, 20, 21, 25, 28, 30, 31.
 - **Promote:** the `check6_promote` list, to flip with `fix.py promote` after a human glance.
 
